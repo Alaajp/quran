@@ -117,3 +117,12 @@ a{color:var(--gold)}
 .compass .hub{fill:var(--green)}
 .compass .ptr{fill:var(--ink)}
 #sheet .search input{width:100%}
+
+/* النص القرآني والتفسير دائماً من اليمين إلى اليسار، مهما كانت لغة الواجهة */
+.ayah .q,#sheet .q,.basmala,#sheet .tafsir,.row .ar{direction:rtl}
+#sheet .q,#sheet .tafsir,.row .ar{text-align:right}
+.arname{font:700 1.2rem "Amiri",serif;color:var(--gold);direction:rtl;flex:none}
+.sura-head .arname{display:block;font-size:1.3rem}
+:root[lang="en"] #bar h1,:root[lang="en"] .row .t b,:root[lang="en"] .sura-head b,:root[lang="en"] .place b,:root[lang="en"] .divider,:root[lang="en"] .ttl,:root[lang="en"] #sheet h2,:root[lang="en"] .about h2{font-family:system-ui,"Segoe UI",Roboto,sans-serif}
+:root[lang="en"] .row .t b{font-size:1.05rem}
+:root[lang="en"] .sura-head b{font-size:1.25rem}

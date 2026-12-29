@@ -9,16 +9,16 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* يعمل دون حفظ */ } }
 };
-const settings = Object.assign({ size: 28, tr: false, reciter: 'ar.alafasy', theme: 'auto' }, store.get('q.settings', {}));
+const settings = Object.assign({ size: 28, tr: LANG === 'en', reciter: 'ar.alafasy', theme: 'auto' }, store.get('q.settings', {}));
 let marks = store.get('q.marks', []);            // [[سورة, آية], ...]
 const saveSettings = () => store.set('q.settings', settings);
 
 const RECITERS = [
-  ['ar.alafasy', 'مشاري العفاسي'],
-  ['ar.husary', 'محمود خليل الحصري'],
-  ['ar.minshawi', 'محمد صديق المنشاوي'],
-  ['ar.abdulbasitmurattal', 'عبد الباسط عبد الصمد (مرتل)'],
-  ['ar.mahermuaiqly', 'ماهر المعيقلي']
+  ['ar.alafasy', tx('مشاري العفاسي')],
+  ['ar.husary', tx('محمود خليل الحصري')],
+  ['ar.minshawi', tx('محمد صديق المنشاوي')],
+  ['ar.abdulbasitmurattal', tx('عبد الباسط عبد الصمد (مرتل)')],
+  ['ar.mahermuaiqly', tx('ماهر المعيقلي')]
 ];
 const AUDIO_BASE = 'https://cdn.islamic.network/quran/audio/';
 const BITRATES = [128, 64, 192];
@@ -36,7 +36,9 @@ function h(tag, props, ...kids) {
   return e;
 }
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
-const arNum = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const arDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);   // أرقام النص القرآني دائماً عربية
+const arNum = n => LANG === 'ar' ? arDigits(n) : String(n);        // أرقام الواجهة حسب اللغة
+const BACK = LANG === 'ar' ? '→' : '←', FWD = LANG === 'ar' ? '←' : '→';
 const norm = s => s
   .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '')
   .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
@@ -82,17 +84,18 @@ function lastLE(arr, g) {
 }
 const juzOf = g => lastLE(JUZ, g) + 1;
 const hizbOf = g => (lastLE(QUARTERS, g) >> 2) + 1;
-const posLabel = (s, a) => 'الجزء ' + arNum(juzOf(gIdx(s, a))) + ' · الحزب ' + arNum(hizbOf(gIdx(s, a)));
+const posLabel = (s, a) => tx('الجزء ') + arNum(juzOf(gIdx(s, a))) + tx(' · الحزب ') + arNum(hizbOf(gIdx(s, a)));
 /* عنوان يظهر قبل الآية التي يبدأ عندها جزء أو حزب أو ربع حزب */
 function startLabel(g) {
   const ji = JUZ.indexOf(g), qi = QUARTERS.indexOf(g);
   if (ji < 0 && qi < 0) return null;
   const parts = [];
-  if (ji >= 0) parts.push('الجزء ' + arNum(ji + 1));
-  if (qi >= 0) parts.push(['', 'ربع ', 'نصف ', 'ثلاثة أرباع '][qi & 3] + 'الحزب ' + arNum((qi >> 2) + 1));
+  if (ji >= 0) parts.push(tx('الجزء ') + arNum(ji + 1));
+  if (qi >= 0) parts.push(['', tx('ربع '), tx('نصف '), tx('ثلاثة أرباع ')][qi & 3] + tx('الحزب ') + arNum((qi >> 2) + 1));
   return parts.join(' · ');
 }
-const sName = s => META.s[s - 1][0];
+const sNameAr = s => META.s[s - 1][0];
+const sName = s => META.s[s - 1][LANG === 'ar' ? 0 : 1];
 const sCount = s => META.s[s - 1][4];
 /* نص الآية للعرض: البسملة في أول السورة تُعرض كعنوان مستقل دون تغيير النص المخزَّن */
 function ayahText(s, a) {
@@ -105,11 +108,11 @@ const isMarked = (s, a) => marks.some(m => m[0] === s && m[1] === a);
 /* ---------- الشريط العلوي ---------- */
 function setBar(title, back) {
   put(bar, 
-    back ? h('button', { 'aria-label': 'رجوع', onclick: () => { location.hash = back; } }, '→') : null,
+    back ? h('button', { 'aria-label': tx('رجوع'), onclick: () => { location.hash = back; } }, BACK) : null,
     h('h1', null, title),
-    h('button', { 'aria-label': 'مواقيت الصلاة والقبلة', onclick: () => { location.hash = '#/prayer'; } }, '🕌'),
-    h('button', { 'aria-label': 'الإعدادات', onclick: openSettings }, '⚙'),
-    h('button', { 'aria-label': 'حول التطبيق والتراخيص', onclick: () => { location.hash = '#/about'; } }, 'ⓘ')
+    h('button', { 'aria-label': tx('مواقيت الصلاة والقبلة'), onclick: () => { location.hash = '#/prayer'; } }, '🕌'),
+    h('button', { 'aria-label': tx('الإعدادات'), onclick: openSettings }, '⚙'),
+    h('button', { 'aria-label': tx('حول التطبيق والتراخيص'), onclick: () => { location.hash = '#/about'; } }, 'ⓘ')
   );
   document.title = title;
   document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
@@ -117,37 +120,38 @@ function setBar(title, back) {
 
 /* ---------- الرئيسية ---------- */
 function searchBox(value) {
-  const input = h('input', { type: 'search', placeholder: 'ابحث في القرآن أو الترجمة…', 'aria-label': 'بحث', value: value || '', enterkeyhint: 'search' });
+  const input = h('input', { type: 'search', placeholder: tx('ابحث في القرآن أو الترجمة…'), 'aria-label': tx('بحث'), value: value || '', enterkeyhint: 'search' });
   return h('form', { class: 'search', role: 'search', onsubmit: e => {
     e.preventDefault();
     const q = input.value.trim();
     if (q) location.hash = '#/search/' + encodeURIComponent(q);
-  } }, input, h('button', { class: 'btn', type: 'submit' }, 'بحث'));
+  } }, input, h('button', { class: 'btn', type: 'submit' }, tx('بحث')));
 }
 function renderHome(tab) {
   tab = tab || 'suras';
-  setBar('القرآن الكريم');
+  setBar(tx('القرآن الكريم'));
   const last = store.get('q.last', null);
-  const tabs = [['suras', 'السور'], ['juz', 'الأجزاء'], ['marks', 'العلامات']];
+  const tabs = [['suras', tx('السور')], ['juz', tx('الأجزاء')], ['marks', tx('العلامات')]];
   const list = h('ul', { class: 'list' });
   if (tab === 'suras') {
     META.s.forEach((s, i) => list.append(h('li', null, h('button', { class: 'row', onclick: () => { location.hash = '#/s/' + (i + 1); } },
       h('span', { class: 'num' }, arNum(i + 1)),
-      h('span', { class: 't' }, h('b', null, s[0]), h('small', null, (s[3] === 'Meccan' ? 'مكية' : 'مدنية') + ' · ' + arNum(s[4]) + ' آية'))))));
+      h('span', { class: 't' }, h('b', null, sName(i + 1)), h('small', null, (LANG === 'en' ? s[2] + ' · ' : '') + (s[3] === 'Meccan' ? tx('مكية') : tx('مدنية')) + ' · ' + arNum(s[4]) + tx(' آية'))),
+      LANG === 'en' ? h('span', { class: 'arname', lang: 'ar' }, s[0]) : null))));
   } else if (tab === 'juz') {
     META.j.forEach((j, i) => list.append(h('li', null, h('button', { class: 'row', onclick: () => { location.hash = '#/s/' + j[0] + '/' + j[1]; } },
       h('span', { class: 'num' }, arNum(i + 1)),
-      h('span', { class: 't' }, h('b', null, 'الجزء ' + arNum(i + 1)), h('small', null, 'يبدأ من ' + sName(j[0]) + ' · الآية ' + arNum(j[1])))))));
+      h('span', { class: 't' }, h('b', null, tx('الجزء ') + arNum(i + 1)), h('small', null, tx('يبدأ من ') + sName(j[0]) + tx(' · الآية ') + arNum(j[1])))))));
   } else if (!marks.length) {
-    list.append(h('li', null, h('p', { class: 'msg' }, 'لا توجد علامات بعد. اضغط على أي آية ثم اختر «علامة».')));
+    list.append(h('li', null, h('p', { class: 'msg' }, tx('لا توجد علامات بعد. اضغط على أي آية ثم اختر «علامة».'))));
   } else {
     marks.forEach(m => list.append(h('li', null, h('button', { class: 'row', onclick: () => { location.hash = '#/s/' + m[0] + '/' + m[1]; } },
-      h('span', { class: 't' }, h('small', null, sName(m[0]) + ' · الآية ' + arNum(m[1])), h('span', { class: 'ar' }, ayahText(m[0], m[1])))))));
+      h('span', { class: 't' }, h('small', null, sName(m[0]) + tx(' · الآية ') + arNum(m[1])), h('span', { class: 'ar' }, ayahText(m[0], m[1])))))));
   }
   put(view, 
     searchBox(),
     last ? h('button', { class: 'resume', onclick: () => { location.hash = '#/s/' + last[0] + '/' + last[1]; } },
-      h('small', null, 'متابعة القراءة'), 'سورة ' + sName(last[0]) + ' · الآية ' + arNum(last[1])) : null,
+      h('small', null, tx('متابعة القراءة')), tx('سورة ') + sName(last[0]) + tx(' · الآية ') + arNum(last[1])) : null,
     h('div', { class: 'tabs', role: 'tablist' }, tabs.map(t =>
       h('button', { role: 'tab', 'aria-selected': String(t[0] === tab), onclick: () => { location.hash = '#/home/' + t[0]; } }, t[1]))),
     list
@@ -161,24 +165,24 @@ let EN = null;
 async function renderReader(s, a) {
   if (!(s >= 1 && s <= 114)) return renderHome();
   current = s;
-  setBar('سورة ' + sName(s), '#/home');
-  if (settings.tr && !EN) { try { EN = await load('en'); } catch (e) { toast('تعذّر تحميل الترجمة'); } }
+  setBar(tx('سورة ') + sName(s), '#/home');
+  if (settings.tr && !EN) { try { EN = await load('en'); } catch (e) { toast(tx('تعذّر تحميل الترجمة')); } }
   const meta = META.s[s - 1];
   const frag = document.createDocumentFragment();
   frag.append(h('div', { class: 'pos', id: 'pos', 'aria-live': 'off' }, posLabel(s, a >= 1 && a <= meta[4] ? a : 1)));
-  frag.append(h('div', { class: 'sura-head' }, h('b', null, 'سورة ' + meta[0]),
-    h('small', null, (meta[3] === 'Meccan' ? 'مكية' : 'مدنية') + ' · ' + arNum(meta[4]) + ' آية')));
+  frag.append(h('div', { class: 'sura-head' }, h('b', null, tx('سورة ') + sName(s)), LANG === 'en' ? h('span', { class: 'arname', lang: 'ar' }, meta[0]) : null,
+    h('small', null, (meta[3] === 'Meccan' ? tx('مكية') : tx('مدنية')) + ' · ' + arNum(meta[4]) + tx(' آية'))));
   if (s !== 1 && s !== 9) frag.append(h('p', { class: 'basmala' }, BASMALA));
   for (let i = 1; i <= meta[4]; i++) {
     const g = gIdx(s, i), sl = startLabel(g), sj = SAJDA.has(g);
     if (sl) frag.append(h('div', { class: 'divider' }, h('span', null, sl)));
     frag.append(h('div', { class: 'ayah' + (isMarked(s, i) ? ' mark' : '') + (sj ? ' sajda' : ''), id: 'a' + i, 'data-a': i, tabindex: '0', role: 'button' },
-      h('p', { class: 'q' }, ayahText(s, i) + ' ', h('span', { class: 'n' }, '﴿' + arNum(i) + '﴾'), sj ? h('span', { class: 'sj' }, 'سجدة') : null),
+      h('p', { class: 'q' }, ayahText(s, i) + ' ', h('span', { class: 'n' }, '﴿' + arDigits(i) + '﴾'), sj ? h('span', { class: 'sj' }, tx('سجدة')) : null),
       settings.tr && EN ? h('p', { class: 'tr', lang: 'en' }, EN[s - 1][i - 1]) : null));
   }
   frag.append(h('div', { class: 'pager' },
-    s > 1 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s - 1); } }, '→ ' + sName(s - 1)) : null,
-    s < 114 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s + 1); } }, sName(s + 1) + ' ←') : null));
+    s > 1 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s - 1); } }, BACK + ' ' + sName(s - 1)) : null,
+    s < 114 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s + 1); } }, sName(s + 1) + ' ' + FWD) : null));
   put(view, frag);
   markPlaying();
   const target = a && document.getElementById('a' + a);
@@ -237,34 +241,34 @@ backdrop.addEventListener('click', closeSheet);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
 
 function openAyah(s, a) {
-  const ref = 'سورة ' + sName(s) + ' · الآية ' + arNum(a);
+  const ref = tx('سورة ') + sName(s) + tx(' · الآية ') + arNum(a);
   const text = ayahText(s, a);
   const extra = h('div');
   const marked = isMarked(s, a);
   async function show(kind) {
-    put(extra, h('p', { class: 'src' }, 'جارٍ التحميل…'));
+    put(extra, h('p', { class: 'src' }, tx('جارٍ التحميل…')));
     try {
       if (kind === 'tafsir') {
         const T = await load('tafsir');
-        put(extra, h('p', { class: 'tafsir' }, T[s - 1][a - 1]), h('p', { class: 'src' }, 'تفسير الجلالين'));
+        put(extra, h('p', { class: 'tafsir' }, T[s - 1][a - 1]), h('p', { class: 'src' }, tx('تفسير الجلالين')));
       } else {
         EN = EN || await load('en');
         put(extra, h('p', { class: 'tr', lang: 'en' }, EN[s - 1][a - 1]), h('p', { class: 'src' }, 'Translation: Talal Itani — ClearQuran.com (CC BY-NC-ND)'));
       }
-    } catch (e) { put(extra, h('p', { class: 'src' }, 'تعذّر التحميل. تحقق من الاتصال ثم حاول مجدداً.')); }
+    } catch (e) { put(extra, h('p', { class: 'src' }, tx('تعذّر التحميل. تحقق من الاتصال ثم حاول مجدداً.'))); }
   }
   openSheet(
     h('h2', null, ref),
-    h('p', { class: 'src' }, posLabel(s, a) + (SAJDA.has(gIdx(s, a)) ? ' · ۩ موضع سجدة تلاوة' : '')),
+    h('p', { class: 'src' }, posLabel(s, a) + (SAJDA.has(gIdx(s, a)) ? tx(' · ۩ موضع سجدة تلاوة') : '')),
     h('p', { class: 'q' }, text),
     extra,
     h('div', { class: 'acts' },
-      h('button', { onclick: () => { closeSheet(); play(s, a); } }, '▶ استماع'),
-      h('button', { onclick: () => show('tafsir') }, 'التفسير'),
-      h('button', { onclick: () => show('en') }, 'الترجمة'),
-      h('button', { onclick: () => { toggleMark(s, a); closeSheet(); } }, marked ? 'إزالة العلامة' : '🔖 علامة'),
-      h('button', { onclick: () => copy(text + ' ﴿' + sName(s) + ': ' + arNum(a) + '﴾') }, 'نسخ'),
-      h('button', { onclick: closeSheet }, 'إغلاق'))
+      h('button', { onclick: () => { closeSheet(); play(s, a); } }, tx('▶ استماع')),
+      h('button', { onclick: () => show('tafsir') }, tx('التفسير')),
+      h('button', { onclick: () => show('en') }, tx('الترجمة')),
+      h('button', { onclick: () => { toggleMark(s, a); closeSheet(); } }, marked ? tx('إزالة العلامة') : tx('🔖 علامة')),
+      h('button', { onclick: () => copy(text + ' ﴿' + sNameAr(s) + ': ' + arDigits(a) + '﴾') }, tx('نسخ')),
+      h('button', { onclick: closeSheet }, tx('إغلاق')))
   );
 }
 function toggleMark(s, a) {
@@ -273,11 +277,11 @@ function toggleMark(s, a) {
   store.set('q.marks', marks);
   const el = current === s && document.getElementById('a' + a);
   if (el) el.classList.toggle('mark', isMarked(s, a));
-  toast(isMarked(s, a) ? 'أُضيفت العلامة' : 'أُزيلت العلامة');
+  toast(isMarked(s, a) ? tx('أُضيفت العلامة') : tx('أُزيلت العلامة'));
 }
 async function copy(text) {
-  try { await navigator.clipboard.writeText(text); toast('تم النسخ'); }
-  catch (e) { toast('تعذّر النسخ على هذا المتصفح'); }
+  try { await navigator.clipboard.writeText(text); toast(tx('تم النسخ')); }
+  catch (e) { toast(tx('تعذّر النسخ على هذا المتصفح')); }
 }
 function openSettings() {
   const sizeLabel = h('span', null, arNum(settings.size));
@@ -290,16 +294,18 @@ function openSettings() {
     return s;
   };
   openSheet(
-    h('h2', null, 'الإعدادات'),
-    h('div', { class: 'field' }, h('span', null, 'حجم الخط'),
-      h('div', { class: 'step' }, h('button', { 'aria-label': 'تصغير', onclick: () => setSize(-2) }, '−'), sizeLabel, h('button', { 'aria-label': 'تكبير', onclick: () => setSize(2) }, '+'))),
-    h('div', { class: 'field' }, h('span', null, 'إظهار الترجمة الإنجليزية'),
-      sel([['0', 'لا'], ['1', 'نعم']], settings.tr ? '1' : '0', v => { settings.tr = v === '1'; saveSettings(); route(); })),
-    h('div', { class: 'field' }, h('span', null, 'القارئ'),
+    h('h2', null, tx('الإعدادات')),
+    h('div', { class: 'field' }, h('span', null, tx('اللغة')),
+      sel([['ar', 'العربية'], ['en', 'English']], LANG, v => { settings.lang = v; if (v === 'en') settings.tr = true; saveSettings(); location.reload(); })),
+    h('div', { class: 'field' }, h('span', null, tx('حجم الخط')),
+      h('div', { class: 'step' }, h('button', { 'aria-label': tx('تصغير'), onclick: () => setSize(-2) }, '−'), sizeLabel, h('button', { 'aria-label': tx('تكبير'), onclick: () => setSize(2) }, '+'))),
+    h('div', { class: 'field' }, h('span', null, tx('إظهار الترجمة الإنجليزية')),
+      sel([['0', tx('لا')], ['1', tx('نعم')]], settings.tr ? '1' : '0', v => { settings.tr = v === '1'; saveSettings(); route(); })),
+    h('div', { class: 'field' }, h('span', null, tx('القارئ')),
       sel(RECITERS, settings.reciter, v => { settings.reciter = v; saveSettings(); })),
-    h('div', { class: 'field' }, h('span', null, 'المظهر'),
-      sel([['auto', 'حسب الجهاز'], ['light', 'فاتح'], ['dark', 'داكن']], settings.theme, v => { settings.theme = v; saveSettings(); applyLook(); })),
-    h('p', null, h('button', { class: 'btn', onclick: closeSheet }, 'تم'))
+    h('div', { class: 'field' }, h('span', null, tx('المظهر')),
+      sel([['auto', tx('حسب الجهاز')], ['light', tx('فاتح')], ['dark', tx('داكن')]], settings.theme, v => { settings.theme = v; saveSettings(); applyLook(); })),
+    h('p', null, h('button', { class: 'btn', onclick: closeSheet }, tx('تم')))
   );
 }
 
@@ -337,7 +343,7 @@ audio.addEventListener('ended', () => step(1));
 audio.addEventListener('error', () => {
   if (!P.s || !audio.getAttribute('src')) return;
   if (P.br < BITRATES.length - 1) { P.br++; audio.src = audioUrl(); audio.play().catch(() => {}); }
-  else { toast(navigator.onLine ? 'تعذّر تشغيل التلاوة لهذا القارئ' : 'التلاوة تحتاج اتصالاً بالإنترنت'); stop(); }
+  else { toast(navigator.onLine ? tx('تعذّر تشغيل التلاوة لهذا القارئ') : tx('التلاوة تحتاج اتصالاً بالإنترنت')); stop(); }
 });
 audio.addEventListener('play', () => { $('#pToggle').textContent = '⏸'; });
 audio.addEventListener('pause', () => { $('#pToggle').textContent = '▶'; });
@@ -349,8 +355,8 @@ $('#pClose').addEventListener('click', stop);
 /* ---------- البحث ---------- */
 let INDEX = null;
 async function renderSearch(q) {
-  setBar('بحث', '#/home');
-  const out = h('div', null, h('p', { class: 'msg' }, 'جارٍ البحث…'));
+  setBar(tx('بحث'), '#/home');
+  const out = h('div', null, h('p', { class: 'msg' }, tx('جارٍ البحث…')));
   put(view, searchBox(q), out);
   window.scrollTo(0, 0);
   const latin = /[a-z]/i.test(q);
@@ -362,44 +368,44 @@ async function renderSearch(q) {
       EN.forEach((sura, si) => sura.forEach((t, ai) => { if (t.toLowerCase().includes(needle)) hits.push([si + 1, ai + 1]); }));
     } else {
       const needle = norm(q);
-      if (!needle) { put(out, h('p', { class: 'msg' }, 'اكتب كلمة للبحث.')); return; }
+      if (!needle) { put(out, h('p', { class: 'msg' }, tx('اكتب كلمة للبحث.'))); return; }
       INDEX = INDEX || Q.map(sura => sura.map(norm));
       INDEX.forEach((sura, si) => sura.forEach((t, ai) => { if (t.includes(needle)) hits.push([si + 1, ai + 1]); }));
     }
-  } catch (e) { put(out, h('p', { class: 'msg' }, 'تعذّر تحميل بيانات البحث.')); return; }
-  if (!hits.length) { put(out, h('p', { class: 'msg' }, 'لا توجد نتائج لـ «' + q + '». جرّب كلمة أقصر أو دون تشكيل.')); return; }
+  } catch (e) { put(out, h('p', { class: 'msg' }, tx('تعذّر تحميل بيانات البحث.'))); return; }
+  if (!hits.length) { put(out, h('p', { class: 'msg' }, tx('لا توجد نتائج لـ «') + q + tx('». جرّب كلمة أقصر أو دون تشكيل.'))); return; }
   const MAX = 300;
   const list = h('ul', { class: 'list' }, hits.slice(0, MAX).map(m =>
     h('li', null, h('button', { class: 'row', onclick: () => { location.hash = '#/s/' + m[0] + '/' + m[1]; } },
-      h('span', { class: 't' }, h('small', null, sName(m[0]) + ' · الآية ' + arNum(m[1])),
+      h('span', { class: 't' }, h('small', null, sName(m[0]) + tx(' · الآية ') + arNum(m[1])),
         h('span', { class: 'ar' }, ayahText(m[0], m[1])),
         latin ? h('span', { class: 'en', lang: 'en' }, EN[m[0] - 1][m[1] - 1]) : null)))));
-  put(out, h('p', { class: 'msg' }, arNum(hits.length) + ' نتيجة' + (hits.length > MAX ? ' (تُعرض أول ' + arNum(MAX) + ')' : '')), list);
+  put(out, h('p', { class: 'msg' }, arNum(hits.length) + tx(' نتيجة') + (hits.length > MAX ? tx(' (تُعرض أول ') + arNum(MAX) + ')' : '')), list);
 }
 
 /* ---------- حول التطبيق ---------- */
 function renderAbout() {
-  setBar('حول التطبيق', '#/home');
+  setBar(tx('حول التطبيق'), '#/home');
   const link = (u, t) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t || u);
   put(view, h('div', { class: 'about' },
-    h('p', null, 'تطبيق مجاني لوجه الله تعالى: بلا إعلانات، بلا حسابات، ولا يجمع أي بيانات. العلامات والإعدادات تُحفظ على جهازك فقط.'),
-    h('h2', null, 'نص القرآن الكريم'),
-    h('p', null, 'النص من مشروع تنزيل (Tanzil Project) — النص الإملائي، برخصة Creative Commons Attribution 3.0. يُنشر النص كما هو دون أي تغيير. المصدر: ', link('https://tanzil.net', 'tanzil.net')),
-    h('h2', null, 'التفسير'),
-    h('p', null, 'تفسير الجلالين لجلال الدين المحلي وجلال الدين السيوطي (من التراث، في الملك العام). النسخة الرقمية من ', link('https://tanzil.net/trans/', 'tanzil.net'), '، للاستخدام غير التجاري.'),
-    h('h2', null, 'الترجمة الإنجليزية'),
-    h('p', null, 'Quran in English — Talal Itani, ', link('https://www.clearquran.com', 'ClearQuran.com'), '. رخصة Creative Commons Attribution-NonCommercial-NoDerivs. تُعرض دون تعديل.'),
-    h('h2', null, 'التلاوات'),
-    h('p', null, 'تُبث التلاوات مباشرة عبر شبكة Islamic Network (', link('https://alquran.cloud', 'alquran.cloud'), ') ولا تُخزَّن داخل التطبيق. حقوق التسجيلات لأصحابها من القرّاء والجهات المنتجة.'),
-    h('h2', null, 'مواقيت الصلاة والقبلة'),
-    h('p', null, 'تُحسب المواقيت واتجاه القبلة فلكياً على جهازك. إن سمحت باستخدام موقعك فهو يبقى على الجهاز ولا يُرسل إلى أي خادم. قائمة المدن من حزمة city-timezones (رخصة MIT، بيانات Natural Earth).'),
-    h('h2', null, 'الخط والبيانات'),
+    h('p', null, tx('تطبيق مجاني لوجه الله تعالى: بلا إعلانات، بلا حسابات، ولا يجمع أي بيانات. العلامات والإعدادات تُحفظ على جهازك فقط.')),
+    h('h2', null, tx('نص القرآن الكريم')),
+    h('p', null, tx('النص من مشروع تنزيل (Tanzil Project) — النص الإملائي، برخصة Creative Commons Attribution 3.0. يُنشر النص كما هو دون أي تغيير. المصدر: '), link('https://tanzil.net', 'tanzil.net')),
+    h('h2', null, tx('التفسير')),
+    h('p', null, tx('تفسير الجلالين لجلال الدين المحلي وجلال الدين السيوطي (من التراث، في الملك العام). النسخة الرقمية من '), link('https://tanzil.net/trans/', 'tanzil.net'), tx('، للاستخدام غير التجاري.')),
+    h('h2', null, tx('الترجمة الإنجليزية')),
+    h('p', null, 'Quran in English — Talal Itani, ', link('https://www.clearquran.com', 'ClearQuran.com'), tx('. رخصة Creative Commons Attribution-NonCommercial-NoDerivs. تُعرض دون تعديل.')),
+    h('h2', null, tx('التلاوات')),
+    h('p', null, tx('تُبث التلاوات مباشرة عبر شبكة Islamic Network ('), link('https://alquran.cloud', 'alquran.cloud'), tx(') ولا تُخزَّن داخل التطبيق. حقوق التسجيلات لأصحابها من القرّاء والجهات المنتجة.')),
+    h('h2', null, tx('مواقيت الصلاة والقبلة')),
+    h('p', null, tx('تُحسب المواقيت واتجاه القبلة فلكياً على جهازك. إن سمحت باستخدام موقعك فهو يبقى على الجهاز ولا يُرسل إلى أي خادم. قائمة المدن من حزمة city-timezones (رخصة MIT، بيانات Natural Earth).')),
+    h('h2', null, tx('الخط والبيانات')),
     h('ul', null,
-      h('li', null, 'خط Amiri — رخصة SIL Open Font License 1.1.'),
-      h('li', null, 'ملفات البيانات جُمعت عبر ', link('https://github.com/fawazahmed0/quran-api', 'fawazahmed0/quran-api'), ' (Unlicense) وأسماء السور عبر حزمة quran على npm.')),
-    h('h2', null, 'ملاحظة'),
-    h('p', null, 'إن وجدت خطأً في النص فالرجاء إبلاغ الناشر لتصحيحه فوراً.'),
-    h('p', null, link('privacy.html', 'سياسة الخصوصية'))
+      h('li', null, tx('خط Amiri — رخصة SIL Open Font License 1.1.')),
+      h('li', null, tx('ملفات البيانات جُمعت عبر '), link('https://github.com/fawazahmed0/quran-api', 'fawazahmed0/quran-api'), tx(' (Unlicense) وأسماء السور عبر حزمة quran على npm.'))),
+    h('h2', null, tx('ملاحظة')),
+    h('p', null, tx('إن وجدت خطأً في النص فالرجاء إبلاغ الناشر لتصحيحه فوراً.')),
+    h('p', null, link('privacy.html', tx('سياسة الخصوصية')))
   ));
   window.scrollTo(0, 0);
 }
@@ -419,8 +425,10 @@ function route() {
 window.addEventListener('hashchange', route);
 
 applyLook();
+[['#pPrev', tx('الآية السابقة')], ['#pNext', tx('الآية التالية')], ['#pToggle', tx('تشغيل أو إيقاف')], ['#pClose', tx('إغلاق المشغل')]].forEach(x => $(x[0]).setAttribute('aria-label', x[1]));
+put(view, h('p', { class: 'msg' }, tx('جارٍ التحميل…')));
 boot().then(route).catch(() => {
-  put(view, h('p', { class: 'msg' }, 'تعذّر تحميل بيانات المصحف. تحقق من الاتصال ثم أعد فتح التطبيق.'));
+  put(view, h('p', { class: 'msg' }, tx('تعذّر تحميل بيانات المصحف. تحقق من الاتصال ثم أعد فتح التطبيق.')));
 });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
