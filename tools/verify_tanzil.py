@@ -1,5 +1,6 @@
 """يقارن نص التطبيق بنسخة تنزّلها أنت مباشرة من https://tanzil.net/download
-اختر: Simple، مع علامات الوقف، والصيغة "Text (with aya numbers)" ثم شغّل:
+اختر: Simple، مع pause marks و sajdah signs و rub-el-hizb signs و tatweel below superscript alefs،
+والصيغة "Text (with aya numbers)" ثم شغّل:
     python tools/verify_tanzil.py quran-simple.txt
 """
 import json, sys, pathlib

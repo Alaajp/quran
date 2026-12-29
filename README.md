@@ -5,16 +5,16 @@
 ## الميزات
 قراءة السور والأجزاء · بحث عربي دون تشكيل وبحث في الترجمة · علامات ومتابعة القراءة · تلاوة آية بآية (5 قرّاء) · تفسير الجلالين · ترجمة إنجليزية · مواقيت الصلاة والقبلة (تُحسب على الجهاز) · الجزء والحزب ومواضع السجود · واجهة عربية وإنجليزية (الملف `i18n.js`) · وضع داكن وحجم خط.
 
-## قبل النشر: تحقّق من النص
-ملف `data/quran.json` مأخوذ من نسخة مرآة لنص Tanzil. نزّل النص مباشرة من https://tanzil.net/download
-(Simple، مع علامات الوقف، الصيغة: Text with aya numbers) ثم قارن:
+## نص القرآن
+ملف `data/quran.json` مطابق حرفياً لنص Tanzil Simple (Version 1.1) المنزّل مباشرة من https://tanzil.net/download
+(مع pause marks و sajdah signs و rub-el-hizb signs و tatweel، الصيغة: Text with aya numbers). لإعادة التحقق في أي وقت:
 
 ```powershell
 cd "D:\Quran-App"
 python tools\verify_tanzil.py "$HOME\Downloads\quran-simple.txt"
 ```
 
-إن ظهرت فروق، أضف `--fix` لاستبدال الملف بنسخة Tanzil الأصلية.
+يجب أن ينتهي الناتج بـ `differences: 0`.
 
 ## النشر على GitHub Pages
 ```powershell

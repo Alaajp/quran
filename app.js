@@ -100,7 +100,11 @@ const sCount = s => META.s[s - 1][4];
 /* نص الآية للعرض: البسملة في أول السورة تُعرض كعنوان مستقل دون تغيير النص المخزَّن */
 function ayahText(s, a) {
   const t = Q[s - 1][a - 1];
-  if (a === 1 && s !== 1 && s !== 9 && t.startsWith(BASMALA + ' ')) return t.slice(BASMALA.length + 1);
+  if (a === 1 && s !== 1 && s !== 9) {
+    // المقارنة بالحروف فقط: تشكيل البسملة يختلف قليلاً في أول بعض السور (مثل التين والقدر)
+    const w = t.split(' ');
+    if (w.length > 4 && norm(w.slice(0, 4).join(' ')) === norm(BASMALA)) return w.slice(4).join(' ');
+  }
   return t;
 }
 const isMarked = (s, a) => marks.some(m => m[0] === s && m[1] === a);
