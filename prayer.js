@@ -173,6 +173,10 @@ function onOri(e) {
   hd = fix(hd + ((screen.orientation && screen.orientation.angle) || 0), 360);
   gotHeading = true;
   const dial = document.getElementById('dial'), st = document.getElementById('qstatus');
+  if (st && typeof e.beta === 'number' && Math.abs(e.beta) > 50) {     // الهاتف مائل: القراءة غير موثوقة
+    st.textContent = tx('ضع الهاتف أفقياً والشاشة للأعلى لقراءة صحيحة.'); st.classList.remove('ok');
+    return;
+  }
   if (dial) dial.setAttribute('transform', 'rotate(' + (-hd).toFixed(1) + ')');
   if (st) { const t = turnText(hd); st.textContent = t[0]; st.classList.toggle('ok', t[1]); }
 }
@@ -282,7 +286,7 @@ function renderPrayer() {
       comp,
       h('p', { class: 'count', id: 'qstatus' }, tx('الشمال في أعلى الرسم. شغّل البوصلة ليدور الرسم مع هاتفك.')),
       h('div', { class: 'pager' }, h('button', { class: 'btn', onclick: startCompass }, tx('تشغيل البوصلة'))),
-      h('p', { class: 'src' }, tx('أبعد الهاتف عن المعادن والمغناطيس. البوصلة تقيس الشمال المغناطيسي، فقد تنحرف درجات قليلة عن الاتجاه الدقيق.'))));
+      h('p', { class: 'src' }, tx('إن بدا الاتجاه خاطئاً: انزع غطاء الهاتف إن كان فيه معدن أو مغناطيس، وأبعد الهاتف عن الأجهزة والمعادن، ثم حرّكه على شكل ∞ للمعايرة. البوصلة تقيس الشمال المغناطيسي، فقد تنحرف درجات قليلة عن الاتجاه الدقيق.'))));
   window.scrollTo(0, 0);
   if (place.gps && navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && prOpen) locate(true); }).catch(() => {});

@@ -91,7 +91,8 @@ const UI_EN = {
   'اتجاه القبلة': 'Qibla direction', 'القبلة عند ': 'The Qibla is at ', '° من الشمال باتجاه عقارب الساعة · المسافة إلى مكة ': '° clockwise from north · Distance to Makkah ', ' كم': ' km',
   'الشمال في أعلى الرسم. شغّل البوصلة ليدور الرسم مع هاتفك.': 'North is at the top. Start the compass to make the dial turn with your phone.',
   'تشغيل البوصلة': 'Start compass',
-  'أبعد الهاتف عن المعادن والمغناطيس. البوصلة تقيس الشمال المغناطيسي، فقد تنحرف درجات قليلة عن الاتجاه الدقيق.':
-    'Keep the phone away from metal and magnets. The compass measures magnetic north, so it can be a few degrees off the exact direction.'
+  'إن بدا الاتجاه خاطئاً: انزع غطاء الهاتف إن كان فيه معدن أو مغناطيس، وأبعد الهاتف عن الأجهزة والمعادن، ثم حرّكه على شكل ∞ للمعايرة. البوصلة تقيس الشمال المغناطيسي، فقد تنحرف درجات قليلة عن الاتجاه الدقيق.':
+    'If the direction looks wrong: remove the phone case if it has metal or a magnet, move away from devices and metal, then move the phone in a figure ∞ to calibrate. The compass measures magnetic north, so it can be a few degrees off the exact direction.',
+  'ضع الهاتف أفقياً والشاشة للأعلى لقراءة صحيحة.': 'Hold the phone flat with the screen facing up for a correct reading.'
 };
 const tx = s => (LANG === 'ar' || UI_EN[s] === undefined) ? s : UI_EN[s];

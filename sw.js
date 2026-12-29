@@ -1,5 +1,5 @@
 /* عامل الخدمة: يجعل التطبيق يعمل دون إنترنت (ما عدا التلاوات التي تُبث مباشرة). غيّر الرقم عند كل تحديث. */
-const CACHE = 'quran-v5';
+const CACHE = 'quran-v6';
 const FILES = ['./', 'index.html', 'style.css', 'i18n.js', 'app.js', 'prayer.js', 'manifest.webmanifest', 'privacy.html',
   'data/meta.json', 'data/quran.json', 'data/en.json', 'data/tafsir.json', 'data/cities.json',
   'fonts/amiri-arabic-400-normal.woff2', 'fonts/amiri-arabic-700-normal.woff2',
