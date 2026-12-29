@@ -1,0 +1,88 @@
+@font-face{font-family:"Amiri";src:url("fonts/amiri-arabic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Amiri";src:url("fonts/amiri-arabic-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
+
+:root{--bg:#faf6ec;--card:#fffdf7;--ink:#1f2a24;--mute:#6b7469;--line:#e6dfcc;--green:#0f5132;--gold:#b0822a;--hl:#f3e7c4;--on-green:#fdf8e9}
+:root[data-theme="dark"]{--bg:#111714;--card:#19211d;--ink:#e9e4d6;--mute:#98a096;--line:#2a342e;--green:#17694a;--gold:#d2a95a;--hl:#2f3a2a;--on-green:#fdf8e9}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--bg:#111714;--card:#19211d;--ink:#e9e4d6;--mute:#98a096;--line:#2a342e;--green:#17694a;--gold:#d2a95a;--hl:#2f3a2a}}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+#bar{position:sticky;top:0;z-index:5;background:var(--green);color:var(--on-green);display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;min-height:56px}
+#bar h1{flex:1;margin:0;font:700 1.25rem "Amiri",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar button{min-width:44px;min-height:44px;border-radius:10px;font-size:1.15rem}
+#bar button:active{background:rgba(255,255,255,.15)}
+
+#view{max-width:760px;margin:0 auto;padding:12px}
+.msg{text-align:center;color:var(--mute);padding:32px 8px}
+
+.search{display:flex;gap:8px;margin-bottom:12px}
+.search input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.btn{background:var(--green);color:var(--on-green);border-radius:12px;padding:10px 16px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+
+.resume{display:block;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.resume small{color:var(--mute);display:block}
+
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+
+.list{list-style:none;margin:0;padding:0}
+.list li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:11px 4px;min-height:56px}
+.row:active{background:var(--hl)}
+.num{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font-size:.85rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.row .t{flex:1;min-width:0}
+.row .t b{font:700 1.2rem "Amiri",serif;display:block}
+.row .t small{color:var(--mute)}
+.row .ar{font:400 1.15rem/1.9 "Amiri",serif;display:block;overflow-wrap:anywhere}
+.row .en{direction:ltr;text-align:left;display:block;font-size:.92rem}
+
+.basmala{text-align:center;font:400 1.6rem/2.2 "Amiri",serif;color:var(--green);margin:6px 0 10px}
+:root[data-theme="dark"] .basmala{color:var(--gold)}
+.sura-head{text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:10px;margin-bottom:8px}
+.sura-head b{font:700 1.5rem "Amiri",serif}
+.sura-head small{display:block;color:var(--mute)}
+
+.ayah{padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px;scroll-margin-top:72px;cursor:pointer}
+.ayah .q{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:var(--qsize,28px);line-height:2.15;margin:0;text-align:justify;overflow-wrap:anywhere}
+.ayah .n{color:var(--gold);white-space:nowrap;font-size:.8em}
+.ayah .tr{direction:ltr;text-align:left;color:var(--mute);margin:4px 0 0;font-size:.95rem}
+.ayah.mark{border-inline-start:4px solid var(--gold)}
+.ayah.playing,.ayah.target{background:var(--hl)}
+
+.pager{display:flex;gap:8px;margin:16px 0}
+.pager .btn{flex:1}
+
+#player{position:fixed;inset-inline:0;bottom:0;z-index:6;background:var(--green);color:var(--on-green);display:flex;align-items:center;gap:4px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#player[hidden]{display:none}
+#player button{min-width:48px;min-height:48px;font-size:1.3rem;border-radius:10px}
+#pLabel{flex:1;text-align:center;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:8}
+#sheet{position:fixed;inset-inline:0;bottom:0;z-index:9;background:var(--card);border-radius:18px 18px 0 0;max-height:82vh;overflow:auto;padding:14px 14px calc(18px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#sheet h2{margin:0 0 8px;font:700 1.15rem "Amiri",serif;color:var(--gold)}
+#sheet .q{font:400 1.45rem/2.1 "Amiri",serif;margin:0 0 10px}
+#sheet .tafsir{font-size:1.05rem;line-height:2;margin:0 0 10px}
+#sheet .tr{direction:ltr;text-align:left;margin:0 0 10px}
+#sheet .src{color:var(--mute);font-size:.8rem;margin:0 0 10px}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.acts button{border:1px solid var(--line);border-radius:12px;padding:10px 4px;min-height:52px;font-size:.92rem}
+.acts button:active{background:var(--hl)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:60%}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:44px;height:44px;border:1px solid var(--line);border-radius:10px;font-size:1.2rem}
+
+#toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));inset-inline:0;margin:0 auto;width:max-content;max-width:90vw;background:#222;color:#fff;padding:8px 16px;border-radius:20px;z-index:20;font-size:.9rem}
+#toast[hidden]{display:none}
+
+.about h2{font:700 1.2rem "Amiri",serif;color:var(--gold);margin:18px 0 4px}
+.about p,.about li{margin:4px 0}
+.about ul{padding-inline-start:20px}
+
