@@ -9,6 +9,8 @@
 | خط Amiri (`fonts/`) | https://github.com/aliftype/amiri | SIL OFL 1.1 | — |
 | تجميع البيانات | https://github.com/fawazahmed0/quran-api | Unlicense | — |
 | أسماء السور والأجزاء | حزمة `quran` على npm (بيانات Tanzil) | — | — |
+| قائمة المدن (`data/cities.json`) | حزمة `city-timezones` على npm (بيانات Natural Earth) | MIT | — |
+| مواضع الأحزاب والسجدات | https://github.com/fawazahmed0/quran-api | Unlicense | — |
 | كود التطبيق | لك | اختر ما تشاء (مثلاً MIT) | — |
 
 ما دام التطبيق مجانياً وبلا إعلانات فهو متوافق مع شروط «غير تجاري» أعلاه. إضافة إعلانات أو بيع التطبيق يُخلّ بها.

@@ -63,11 +63,34 @@ function load(name) {
   return cache[name];
 }
 let META, Q, OFFSETS = [], BASMALA = '';
+let JUZ = [], QUARTERS = [], SAJDA = new Set();   // مواضع الأجزاء وأرباع الأحزاب والسجدات (برقم الآية التسلسلي)
 async function boot() {
   [META, Q] = await Promise.all([load('meta'), load('quran')]);
   let acc = 0;
   META.s.forEach(s => { OFFSETS.push(acc); acc += s[4]; });
   BASMALA = Q[0][0];
+  const g = p => OFFSETS[p[0] - 1] + p[1];
+  JUZ = META.j.map(g);
+  QUARTERS = (META.h || []).map(g);
+  SAJDA = new Set((META.sj || []).map(g));
+}
+const gIdx = (s, a) => OFFSETS[s - 1] + a;
+function lastLE(arr, g) {
+  let lo = 0, hi = arr.length - 1, r = 0;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (arr[m] <= g) { r = m; lo = m + 1; } else hi = m - 1; }
+  return r;
+}
+const juzOf = g => lastLE(JUZ, g) + 1;
+const hizbOf = g => (lastLE(QUARTERS, g) >> 2) + 1;
+const posLabel = (s, a) => 'الجزء ' + arNum(juzOf(gIdx(s, a))) + ' · الحزب ' + arNum(hizbOf(gIdx(s, a)));
+/* عنوان يظهر قبل الآية التي يبدأ عندها جزء أو حزب أو ربع حزب */
+function startLabel(g) {
+  const ji = JUZ.indexOf(g), qi = QUARTERS.indexOf(g);
+  if (ji < 0 && qi < 0) return null;
+  const parts = [];
+  if (ji >= 0) parts.push('الجزء ' + arNum(ji + 1));
+  if (qi >= 0) parts.push(['', 'ربع ', 'نصف ', 'ثلاثة أرباع '][qi & 3] + 'الحزب ' + arNum((qi >> 2) + 1));
+  return parts.join(' · ');
 }
 const sName = s => META.s[s - 1][0];
 const sCount = s => META.s[s - 1][4];
@@ -84,10 +107,12 @@ function setBar(title, back) {
   put(bar, 
     back ? h('button', { 'aria-label': 'رجوع', onclick: () => { location.hash = back; } }, '→') : null,
     h('h1', null, title),
+    h('button', { 'aria-label': 'مواقيت الصلاة والقبلة', onclick: () => { location.hash = '#/prayer'; } }, '🕌'),
     h('button', { 'aria-label': 'الإعدادات', onclick: openSettings }, '⚙'),
     h('button', { 'aria-label': 'حول التطبيق والتراخيص', onclick: () => { location.hash = '#/about'; } }, 'ⓘ')
   );
   document.title = title;
+  document.documentElement.style.setProperty('--barh', bar.offsetHeight + 'px');
 }
 
 /* ---------- الرئيسية ---------- */
@@ -140,12 +165,15 @@ async function renderReader(s, a) {
   if (settings.tr && !EN) { try { EN = await load('en'); } catch (e) { toast('تعذّر تحميل الترجمة'); } }
   const meta = META.s[s - 1];
   const frag = document.createDocumentFragment();
+  frag.append(h('div', { class: 'pos', id: 'pos', 'aria-live': 'off' }, posLabel(s, a >= 1 && a <= meta[4] ? a : 1)));
   frag.append(h('div', { class: 'sura-head' }, h('b', null, 'سورة ' + meta[0]),
     h('small', null, (meta[3] === 'Meccan' ? 'مكية' : 'مدنية') + ' · ' + arNum(meta[4]) + ' آية')));
   if (s !== 1 && s !== 9) frag.append(h('p', { class: 'basmala' }, BASMALA));
   for (let i = 1; i <= meta[4]; i++) {
-    frag.append(h('div', { class: 'ayah' + (isMarked(s, i) ? ' mark' : ''), id: 'a' + i, 'data-a': i, tabindex: '0', role: 'button' },
-      h('p', { class: 'q' }, ayahText(s, i) + ' ', h('span', { class: 'n' }, '﴿' + arNum(i) + '﴾')),
+    const g = gIdx(s, i), sl = startLabel(g), sj = SAJDA.has(g);
+    if (sl) frag.append(h('div', { class: 'divider' }, h('span', null, sl)));
+    frag.append(h('div', { class: 'ayah' + (isMarked(s, i) ? ' mark' : '') + (sj ? ' sajda' : ''), id: 'a' + i, 'data-a': i, tabindex: '0', role: 'button' },
+      h('p', { class: 'q' }, ayahText(s, i) + ' ', h('span', { class: 'n' }, '﴿' + arNum(i) + '﴾'), sj ? h('span', { class: 'sj' }, 'سجدة') : null),
       settings.tr && EN ? h('p', { class: 'tr', lang: 'en' }, EN[s - 1][i - 1]) : null));
   }
   frag.append(h('div', { class: 'pager' },
@@ -170,13 +198,25 @@ view.addEventListener('click', e => {
 view.addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('ayah')) { e.preventDefault(); openAyah(current, +e.target.dataset.a); }
 });
-let scrollTimer;
+let scrollTimer, posTick = false;
+function topAyah() {
+  const y = (bar.offsetHeight || 60) + 70;
+  const el = document.elementFromPoint(window.innerWidth / 2, y);
+  return el && el.closest('.ayah');
+}
 window.addEventListener('scroll', () => {
   if (!current || !location.hash.startsWith('#/s/')) return;
+  if (!posTick) {                       // تحديث شريط الجزء والحزب أثناء التمرير
+    posTick = true;
+    requestAnimationFrame(() => {
+      posTick = false;
+      const ay = topAyah(), p = document.getElementById('pos');
+      if (ay && p && current) p.textContent = posLabel(current, +ay.dataset.a);
+    });
+  }
   clearTimeout(scrollTimer);
   scrollTimer = setTimeout(() => {
-    const el = document.elementFromPoint(window.innerWidth / 2, 130);
-    const ay = el && el.closest('.ayah');
+    const ay = topAyah();
     if (ay) store.set('q.last', [current, +ay.dataset.a]);
   }, 400);
 }, { passive: true });
@@ -215,6 +255,7 @@ function openAyah(s, a) {
   }
   openSheet(
     h('h2', null, ref),
+    h('p', { class: 'src' }, posLabel(s, a) + (SAJDA.has(gIdx(s, a)) ? ' · ۩ موضع سجدة تلاوة' : '')),
     h('p', { class: 'q' }, text),
     extra,
     h('div', { class: 'acts' },
@@ -350,6 +391,8 @@ function renderAbout() {
     h('p', null, 'Quran in English — Talal Itani, ', link('https://www.clearquran.com', 'ClearQuran.com'), '. رخصة Creative Commons Attribution-NonCommercial-NoDerivs. تُعرض دون تعديل.'),
     h('h2', null, 'التلاوات'),
     h('p', null, 'تُبث التلاوات مباشرة عبر شبكة Islamic Network (', link('https://alquran.cloud', 'alquran.cloud'), ') ولا تُخزَّن داخل التطبيق. حقوق التسجيلات لأصحابها من القرّاء والجهات المنتجة.'),
+    h('h2', null, 'مواقيت الصلاة والقبلة'),
+    h('p', null, 'تُحسب المواقيت واتجاه القبلة فلكياً على جهازك. إن سمحت باستخدام موقعك فهو يبقى على الجهاز ولا يُرسل إلى أي خادم. قائمة المدن من حزمة city-timezones (رخصة MIT، بيانات Natural Earth).'),
     h('h2', null, 'الخط والبيانات'),
     h('ul', null,
       h('li', null, 'خط Amiri — رخصة SIL Open Font License 1.1.'),
@@ -366,6 +409,8 @@ function route() {
   if (!sheet.hidden) { sheet.hidden = true; backdrop.hidden = true; }
   const p = location.hash.replace(/^#\/?/, '').split('/');
   if (p[0] !== 's') current = 0;
+  if (typeof prayerCleanup === 'function') prayerCleanup();
+  if (p[0] === 'prayer' && typeof renderPrayer === 'function') return renderPrayer();
   if (p[0] === 's') return renderReader(+p[1], +p[2] || 0);
   if (p[0] === 'search') { let q = p.slice(1).join('/'); try { q = decodeURIComponent(q); } catch (e) {} return renderSearch(q); }
   if (p[0] === 'about') return renderAbout();

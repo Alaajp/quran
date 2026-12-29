@@ -49,7 +49,11 @@ a{color:var(--gold)}
 .sura-head b{font:700 1.5rem "Amiri",serif}
 .sura-head small{display:block;color:var(--mute)}
 
-.ayah{padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px;scroll-margin-top:72px;cursor:pointer}
+.pos{position:sticky;top:var(--barh,60px);z-index:4;background:var(--bg);border-bottom:1px solid var(--line);text-align:center;font-size:.85rem;color:var(--mute);padding:5px 0;margin:-12px -12px 10px}
+.divider{display:flex;align-items:center;gap:10px;margin:14px 0 4px;color:var(--gold);font:700 1rem "Amiri",serif}
+.divider::before,.divider::after{content:"";flex:1;border-top:1px solid var(--gold);opacity:.55}
+.sj{display:inline-block;font:700 .5em/1.6 system-ui,Tahoma,sans-serif;background:var(--gold);color:#fff;border-radius:999px;padding:0 .8em;margin-inline-start:.5em;vertical-align:middle}
+.ayah{padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px;scroll-margin-top:calc(var(--barh,60px) + 40px);cursor:pointer}
 .ayah .q{font-family:"Amiri","Scheherazade New","Noto Naskh Arabic",serif;font-size:var(--qsize,28px);line-height:2.15;margin:0;text-align:justify;overflow-wrap:anywhere}
 .ayah .n{color:var(--gold);white-space:nowrap;font-size:.8em}
 .ayah .tr{direction:ltr;text-align:left;color:var(--mute);margin:4px 0 0;font-size:.95rem}
@@ -86,3 +90,30 @@ a{color:var(--gold)}
 .about p,.about li{margin:4px 0}
 .about ul{padding-inline-start:20px}
 
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card .pager{margin:10px 0 0}
+.place b{font:700 1.5rem "Amiri",serif;display:block}
+.place small,.src{color:var(--mute);font-size:.82rem}
+.src{margin:6px 0 0}
+.times{list-style:none;margin:0;padding:0}
+.times li{display:flex;justify-content:space-between;align-items:center;padding:11px 10px;border-bottom:1px solid var(--line);font-size:1.08rem}
+.times li b{font-variant-numeric:tabular-nums}
+.times li.minor{color:var(--mute)}
+.times li.next{background:var(--green);color:var(--on-green);border-radius:10px;border-bottom-color:transparent}
+.count{text-align:center;margin:10px 0 4px;font-weight:700}
+.count.ok{color:var(--green)}
+:root[data-theme="dark"] .count.ok{color:var(--gold)}
+.ttl{margin:0 0 6px;font:700 1.2rem "Amiri",serif;color:var(--gold)}
+.compass-wrap{display:flex;justify-content:center;margin:8px 0}
+.compass{width:min(72vw,280px);height:auto}
+.compass .ring{fill:var(--bg);stroke:var(--gold);stroke-width:2}
+.compass .ticks line{stroke:var(--mute);stroke-width:1.5}
+.compass text{fill:var(--mute);font:700 15px system-ui,Tahoma,sans-serif;text-anchor:middle}
+.compass text.nl{fill:#c0392b}
+.compass .qline{stroke:var(--green);stroke-width:3;stroke-linecap:round}
+.compass .kaaba{fill:#1b1b1b;stroke:var(--gold);stroke-width:1}
+.compass .kband{fill:var(--gold)}
+.compass .hub{fill:var(--green)}
+.compass .ptr{fill:var(--ink)}
+#sheet .search input{width:100%}
