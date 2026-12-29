@@ -9,19 +9,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* يعمل دون حفظ */ } }
 };
-const settings = Object.assign({ size: 28, tr: LANG === 'en', reciter: 'ar.alafasy', theme: 'auto' }, store.get('q.settings', {}));
+const settings = Object.assign({ size: 28, tr: LANG === 'en', theme: 'auto' }, store.get('q.settings', {}));
 let marks = store.get('q.marks', []);            // [[سورة, آية], ...]
 const saveSettings = () => store.set('q.settings', settings);
-
-const RECITERS = [
-  ['ar.alafasy', tx('مشاري العفاسي')],
-  ['ar.husary', tx('محمود خليل الحصري')],
-  ['ar.minshawi', tx('محمد صديق المنشاوي')],
-  ['ar.abdulbasitmurattal', tx('عبد الباسط عبد الصمد (مرتل)')],
-  ['ar.mahermuaiqly', tx('ماهر المعيقلي')]
-];
-const AUDIO_BASE = 'https://cdn.islamic.network/quran/audio/';
-const BITRATES = [128, 64, 192];
 
 /* ---------- أدوات ---------- */
 function h(tag, props, ...kids) {
@@ -188,7 +178,6 @@ async function renderReader(s, a) {
     s > 1 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s - 1); } }, BACK + ' ' + sName(s - 1)) : null,
     s < 114 ? h('button', { class: 'btn ghost', onclick: () => { location.hash = '#/s/' + (s + 1); } }, sName(s + 1) + ' ' + FWD) : null));
   put(view, frag);
-  markPlaying();
   const target = a && document.getElementById('a' + a);
   if (target) {
     target.classList.add('target');
@@ -267,7 +256,6 @@ function openAyah(s, a) {
     h('p', { class: 'q' }, text),
     extra,
     h('div', { class: 'acts' },
-      h('button', { onclick: () => { closeSheet(); play(s, a); } }, tx('▶ استماع')),
       h('button', { onclick: () => show('tafsir') }, tx('التفسير')),
       h('button', { onclick: () => show('en') }, tx('الترجمة')),
       h('button', { onclick: () => { toggleMark(s, a); closeSheet(); } }, marked ? tx('إزالة العلامة') : tx('🔖 علامة')),
@@ -305,56 +293,11 @@ function openSettings() {
       h('div', { class: 'step' }, h('button', { 'aria-label': tx('تصغير'), onclick: () => setSize(-2) }, '−'), sizeLabel, h('button', { 'aria-label': tx('تكبير'), onclick: () => setSize(2) }, '+'))),
     h('div', { class: 'field' }, h('span', null, tx('إظهار الترجمة الإنجليزية')),
       sel([['0', tx('لا')], ['1', tx('نعم')]], settings.tr ? '1' : '0', v => { settings.tr = v === '1'; saveSettings(); route(); })),
-    h('div', { class: 'field' }, h('span', null, tx('القارئ')),
-      sel(RECITERS, settings.reciter, v => { settings.reciter = v; saveSettings(); })),
     h('div', { class: 'field' }, h('span', null, tx('المظهر')),
       sel([['auto', tx('حسب الجهاز')], ['light', tx('فاتح')], ['dark', tx('داكن')]], settings.theme, v => { settings.theme = v; saveSettings(); applyLook(); })),
     h('p', null, h('button', { class: 'btn', onclick: closeSheet }, tx('تم')))
   );
 }
-
-/* ---------- التلاوة ---------- */
-const audio = new Audio();
-audio.preload = 'auto';
-const P = { s: 0, a: 0, br: 0 };
-function audioUrl() {
-  return AUDIO_BASE + BITRATES[P.br] + '/' + settings.reciter + '/' + (OFFSETS[P.s - 1] + P.a) + '.mp3';
-}
-function play(s, a) {
-  P.s = s; P.a = a; P.br = 0;
-  $('#player').hidden = false;
-  $('#pLabel').textContent = sName(s) + ' · ' + arNum(a);
-  audio.src = audioUrl();
-  audio.play().catch(() => {});
-  markPlaying(true);
-}
-function markPlaying(scroll) {
-  document.querySelectorAll('.ayah.playing').forEach(e => e.classList.remove('playing'));
-  if (!P.s || P.s !== current || $('#player').hidden) return;
-  const el = document.getElementById('a' + P.a);
-  if (el) { el.classList.add('playing'); if (scroll) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
-}
-function step(d) {
-  const a = P.a + d;
-  if (a < 1 || a > sCount(P.s)) { if (d > 0) stop(); return; }
-  play(P.s, a);
-}
-function stop() {
-  audio.pause(); audio.removeAttribute('src');
-  $('#player').hidden = true; markPlaying();
-}
-audio.addEventListener('ended', () => step(1));
-audio.addEventListener('error', () => {
-  if (!P.s || !audio.getAttribute('src')) return;
-  if (P.br < BITRATES.length - 1) { P.br++; audio.src = audioUrl(); audio.play().catch(() => {}); }
-  else { toast(navigator.onLine ? tx('تعذّر تشغيل التلاوة لهذا القارئ') : tx('التلاوة تحتاج اتصالاً بالإنترنت')); stop(); }
-});
-audio.addEventListener('play', () => { $('#pToggle').textContent = '⏸'; });
-audio.addEventListener('pause', () => { $('#pToggle').textContent = '▶'; });
-$('#pToggle').addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
-$('#pPrev').addEventListener('click', () => step(-1));
-$('#pNext').addEventListener('click', () => step(1));
-$('#pClose').addEventListener('click', stop);
 
 /* ---------- البحث ---------- */
 let INDEX = null;
@@ -399,8 +342,6 @@ function renderAbout() {
     h('p', null, tx('تفسير الجلالين لجلال الدين المحلي وجلال الدين السيوطي (من التراث، في الملك العام). النسخة الرقمية من '), link('https://tanzil.net/trans/', 'tanzil.net'), tx('، للاستخدام غير التجاري.')),
     h('h2', null, tx('الترجمة الإنجليزية')),
     h('p', null, 'Quran in English — Talal Itani, ', link('https://www.clearquran.com', 'ClearQuran.com'), tx('. رخصة Creative Commons Attribution-NonCommercial-NoDerivs. تُعرض دون تعديل.')),
-    h('h2', null, tx('التلاوات')),
-    h('p', null, tx('تُبث التلاوات مباشرة عبر شبكة Islamic Network ('), link('https://alquran.cloud', 'alquran.cloud'), tx(') ولا تُخزَّن داخل التطبيق. حقوق التسجيلات لأصحابها من القرّاء والجهات المنتجة.')),
     h('h2', null, tx('مواقيت الصلاة والقبلة')),
     h('p', null, tx('تُحسب المواقيت واتجاه القبلة فلكياً على جهازك. إن سمحت باستخدام موقعك فهو يبقى على الجهاز ولا يُرسل إلى أي خادم. قائمة المدن من حزمة city-timezones (رخصة MIT، بيانات Natural Earth).')),
     h('h2', null, tx('الخط والبيانات')),
@@ -429,7 +370,6 @@ function route() {
 window.addEventListener('hashchange', route);
 
 applyLook();
-[['#pPrev', tx('الآية السابقة')], ['#pNext', tx('الآية التالية')], ['#pToggle', tx('تشغيل أو إيقاف')], ['#pClose', tx('إغلاق المشغل')]].forEach(x => $(x[0]).setAttribute('aria-label', x[1]));
 put(view, h('p', { class: 'msg' }, tx('جارٍ التحميل…')));
 boot().then(route).catch(() => {
   put(view, h('p', { class: 'msg' }, tx('تعذّر تحميل بيانات المصحف. تحقق من الاتصال ثم أعد فتح التطبيق.')));

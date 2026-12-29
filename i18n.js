@@ -83,6 +83,7 @@ const UI_EN = {
   'الصلاة والقبلة': 'Prayer and Qibla', '📍 موقعي الحالي': '📍 My location', 'تغيير المدينة': 'Change city', 'اختيار مدينة': 'Choose a city',
   'لعرض مواقيت الصلاة واتجاه القبلة، حدّد مكانك أو اختر مدينتك.': 'To see prayer times and the Qibla direction, use your location or choose your city.',
   'يُستخدم موقعك على جهازك فقط لحساب المواقيت، ولا يُرسل إلى أي خادم.': 'Your location is used on your device only to calculate the times and is never sent to any server.',
+  'اقتراح حسب المنطقة الزمنية لهاتفك:': 'Suggested from your phone’s time zone:',
   'باقٍ على ': 'Time until ', ' س ': ' h ', ' د': ' min', 'حسب موقعك الحالي': 'From your current location', 'مدينة مختارة': 'Chosen city',
   'بعض المواقيت لا يمكن حسابها في هذا الموقع وهذا التاريخ (خطوط العرض العليا).': 'Some times cannot be calculated at this location on this date (high latitude).',
   'طريقة الحساب': 'Calculation method', 'تلقائي: ': 'Automatic: ', 'وقت العصر': 'Asr time', 'الجمهور (شافعي، مالكي، حنبلي)': 'Standard (Shafi, Maliki, Hanbali)', 'حنفي': 'Hanafi',

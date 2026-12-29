@@ -7,7 +7,7 @@
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;line-height:1.6;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -126,3 +126,4 @@ a{color:var(--gold)}
 :root[lang="en"] #bar h1,:root[lang="en"] .row .t b,:root[lang="en"] .sura-head b,:root[lang="en"] .place b,:root[lang="en"] .divider,:root[lang="en"] .ttl,:root[lang="en"] #sheet h2,:root[lang="en"] .about h2{font-family:system-ui,"Segoe UI",Roboto,sans-serif}
 :root[lang="en"] .row .t b{font-size:1.05rem}
 :root[lang="en"] .sura-head b{font-size:1.25rem}
+:root[lang="en"] #bar h1{font-size:1.08rem}

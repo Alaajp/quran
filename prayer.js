@@ -235,8 +235,22 @@ function renderPrayer() {
     put(view, h('div', { class: 'card' },
       h('p', null, tx('لعرض مواقيت الصلاة واتجاه القبلة، حدّد مكانك أو اختر مدينتك.')),
       placeBtns,
+      h('div', { id: 'tzguess' }),
       h('p', { class: 'src' }, tx('يُستخدم موقعك على جهازك فقط لحساب المواقيت، ولا يُرسل إلى أي خادم.'))));
     window.scrollTo(0, 0);
+    // اقتراح مدينة من المنطقة الزمنية للجهاز: يعمل دون أي إذن
+    load('cities').then(C => {
+      const box = document.getElementById('tzguess');
+      let tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* اختياري */ }
+      const c = C.c.find(x => C.z[x[5]] === tz);          // القائمة مرتبة بعدد السكان، فالأولى هي الأكبر
+      if (!box || !c || !prOpen) return;
+      put(box, h('p', { class: 'src' }, tx('اقتراح حسب المنطقة الزمنية لهاتفك:')),
+        h('div', { class: 'pager' }, h('button', { class: 'btn ghost', onclick: () => {
+          store.set('q.place', { n: c[1] || c[0], e: c[0], lat: c[3], lng: c[4], tz: C.z[c[5]], cc: c[2], gps: false });
+          renderPrayer();
+        } }, cityName(c))));
+    }).catch(() => {});
     return;
   }
   const method = methodFor(place), now = new Date(), today = ymdIn(place.tz, now);
